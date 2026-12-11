@@ -26,6 +26,9 @@ name = input("\nEnter your name: ")
 print(f"\nWelcome {name}!")
 print("Ask me anything. Type 'exit' to quit.")
 
+# Store conversation history
+chat_history = []
+
 # Chatbot loop
 while True:
 
@@ -36,13 +39,33 @@ while True:
         break
 
     try:
+        # Prepare conversation context
+        messages = chat_history + [
+            {
+                "role": "user",
+                "parts": [{"text": question}]
+            }
+        ]
+
+        # Generate AI response
         response = client.models.generate_content(
             model="gemini-3.8-flash",
-            contents=question
+            contents=messages
         )
 
         print("\nAI:")
         print(response.text)
+
+        # Save conversation
+        chat_history.append({
+            "role": "user",
+            "parts": [{"text": question}]
+        })
+
+        chat_history.append({
+            "role": "model",
+            "parts": [{"text": response.text}]
+        })
 
     except Exception as e:
         print("\nAI: Sorry, something went wrong.")
